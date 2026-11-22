@@ -1,4 +1,3 @@
-
 package com.saudemz;
 
 import org.springframework.context.annotation.Bean;
@@ -26,11 +25,8 @@ public class SecurityConfig {
     public DaoAuthenticationProvider authenticationProvider(
             UsuarioDetailsService usuarioDetailsService) {
 
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(usuarioDetailsService);
-
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(usuarioDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
-
         return provider;
     }
 
@@ -41,11 +37,11 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            .authenticationProvider(authenticationProvider)
+                .authenticationProvider(authenticationProvider)
 
-            .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf.spa())
 
-            .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> auth
 
                 // Recursos públicos
                 .requestMatchers(
@@ -87,10 +83,12 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
-            .formLogin(form -> form
-                .defaultSuccessUrl("/", true)
-                .permitAll()
-            );
+                        // 6. Restantes recursos protegidos
+                        .anyRequest().authenticated())
+
+                .formLogin(form -> form
+                        .defaultSuccessUrl("/", true)
+                        .permitAll());
 
         return http.build();
     }
