@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -194,6 +194,8 @@ footer{text-align:center;color:#98a3af;padding:22px;font-size:11px}
     .bmz-cta > img { width: 100%; opacity: .12; }
     .bmz-cta .bmz-btn-outline { margin: 10px 0 0; }
 }
+
+/* SIDEBAR SAUDE+ MZ */ .dashboard-wrapper{display:flex;min-height:calc(100vh - 76px);background:var(--fundo)} .sidebar{width:250px;flex:0 0 250px;background:#1d3550;color:white;display:flex;flex-direction:column} .sidebar.colapsada{width:78px;flex-basis:78px} .sidebar-topo{padding:14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20} .sidebar-logo{display:flex;align-items:center;gap:10px} .sidebar-logo img{width:34px;height:34px;object-fit:contain} .sidebar-menu{flex:1;padding:18px 10px;display:flex;flex-direction:column;gap:6px} .sidebar-link{display:flex;align-items:center;gap:12px;padding:12px;color:#dce7f1;background:transparent;text-align:left} .sidebar-link:hover,.sidebar-link.active{background:#2867a8;color:white} .sidebar.colapsada .sidebar-texto,.sidebar.colapsada .sidebar-logo span{display:none} .main-content{flex:1;min-width:0} .topbar{padding:16px 24px;background:white;border-bottom:1px solid var(--borda)} .content-area{max-width:none;width:100%;margin:0;padding:28px 24px} .btn-menu-mobile{display:none} @media(max-width:760px){.dashboard-wrapper{position:relative}.sidebar{width:65px;flex-basis:65px}.sidebar-logo span,.sidebar-texto{display:none}.sidebar.mobile-aberta{position:absolute;z-index:20;top:0;bottom:0;width:245px}.sidebar.mobile-aberta .sidebar-texto,.sidebar.mobile-aberta .sidebar-logo span{display:inline}.btn-menu-mobile{display:inline-block}.content-area{padding:18px 12px}}
 </style>
 </head>
 <body>
@@ -392,7 +394,7 @@ footer{text-align:center;color:#98a3af;padding:22px;font-size:11px}
 <!-- DASHBOARD DO SUPERUTILIZADOR -->
 <!-- ================================================= -->
 
-<section id="inicioAdmin" class="secao privada">
+</main><div id="dashboardPrivado" class="dashboard-wrapper" hidden><aside id="sidebar" class="sidebar"><div class="sidebar-topo"><div class="sidebar-logo"><img src="img/logo-saudemz.png" alt="Saúde+ MZ"><span>Saúde+ MZ</span></div><button type="button" id="btnColapsarSidebar" class="btn-colapsar" aria-label="Recolher menu" title="Recolher menu" onclick="toggleSidebar()">‹</button></div><nav id="sidebarMenu" class="sidebar-menu" aria-label="Menu de gestão"></nav></aside><div class="main-content"><div class="topbar"><div style="display:flex;align-items:center;gap:12px"><button type="button" class="btn-menu-mobile" aria-label="Abrir menu" onclick="toggleSidebar()">☰</button><div><h2 id="tituloPainel">Painel de Controlo</h2><small>Gestão clínica Saúde+ MZ</small></div></div><span id="indicadorPerfilPainel" class="perfil"></span></div><main id="conteudoPrivado" class="content-area"><section id="inicioAdmin" class="secao privada">
 
     <div class="boas-vindas">
 
@@ -1236,7 +1238,7 @@ footer{text-align:center;color:#98a3af;padding:22px;font-size:11px}
 
     </div>
 
-</section>
+</section></main></div></div>
 
 <script>
 /* PERFIS */
@@ -1606,20 +1608,7 @@ function listaDe(dados){
 }
 
 /* NAVEGAÇÃO */
-function mostrarSecao(secaoId){
- document.querySelectorAll(".secao").forEach(secao=>{
-  secao.classList.toggle("active",secao.id===secaoId);
- });
-
- document.querySelectorAll("[data-publico],[data-secao]").forEach(botao=>{
-  botao.classList.toggle(
-   "active",
-   (botao.dataset.publico||botao.dataset.secao)===secaoId
-  );
- });
-
- window.scrollTo({top:0,behavior:"smooth"});
-}
+function mostrarSecao(secaoId){document.querySelectorAll(".secao").forEach(secao=>{secao.classList.toggle("active",secao.id===secaoId);});document.querySelectorAll("[data-publico],[data-secao]").forEach(botao=>{botao.classList.toggle("active",(botao.dataset.publico||botao.dataset.secao)===secaoId);});const titulos={inicioAdmin:"Painel de Controlo",pacientes:"Gestão de Pacientes",medicos:"Gestão de Médicos",consultas:"Gestão de Consultas",relatorios:"Relatórios",inicioMedico:"As minhas consultas",inicioPaciente:"A minha área"};const titulo=document.getElementById("tituloPainel");if(titulo&&titulos[secaoId])titulo.textContent=titulos[secaoId];const painel=document.getElementById("dashboardPrivado");if(painel&&!painel.hidden){const conteudo=document.getElementById("conteudoPrivado");if(conteudo)conteudo.scrollTo({top:0,behavior:"smooth"});}else{window.scrollTo({top:0,behavior:"smooth"});}}
 
 function mostrarPublico(secaoId){
  if(utilizadorActual){
@@ -1690,48 +1679,98 @@ function mostrarPrivado(secaoId) {
 
 }
 
-function configurarMenuPrivado(){
- const nav=document.getElementById("navegacaoPrivada");
- nav.innerHTML="";
 
- let itens=[];
+function configurarMenuPrivado() {
+    const nav = document.getElementById("sidebarMenu");
+    if (!nav) return;
 
- if(eAdministrador()){
-  itens=[
-   ["inicioAdmin","Painel"],
-   ["pacientes","Pacientes"],
-   ["medicos","Médicos"],
-   ["consultas","Consultas"],
-   ["relatorios","Relatórios"]
-  ];
- }else if(eMedico()){
-  itens=[["inicioMedico","As minhas consultas"]];
- }else if(ePaciente()){
-  itens=[["inicioPaciente","A minha área"]];
- }
+    nav.innerHTML = "";
 
- itens.forEach(([id,label])=>{
-  const botao=document.createElement("button");
-  botao.type="button";
-  botao.textContent=label;
-  botao.dataset.secao=id;
-  botao.addEventListener("click",()=>mostrarPrivado(id));
-  nav.appendChild(botao);
- });
+    let itens = [];
 
- document.getElementById("navegacaoPublica").hidden=true;
- nav.hidden=false;
+    if (eAdministrador()) {
+        itens = [
+            {
+                id: "inicioAdmin",
+                label: "Painel",
+                icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'
+            },
+            {
+                id: "pacientes",
+                label: "Pacientes",
+                icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+            },
+            {
+                id: "medicos",
+                label: "Médicos",
+                icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+            },
+            {
+                id: "consultas",
+                label: "Consultas",
+                icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
+            },
+            {
+                id: "relatorios",
+                label: "Relatórios",
+                icon: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'
+            }
+        ];
+    } else if (eMedico()) {
+        itens = [{
+            id: "inicioMedico",
+            label: "As minhas consultas",
+            icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
+        }];
+    } else if (ePaciente()) {
+        itens = [{
+            id: "inicioPaciente",
+            label: "A minha área",
+            icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+        }];
+    }
+
+    itens.forEach(item => {
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.className = "sidebar-link";
+        botao.dataset.secao = item.id;
+        botao.title = item.label;
+
+        botao.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 width="20"
+                 height="20"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                ${item.icon}
+            </svg>
+            <span class="sidebar-texto">${item.label}</span>
+        `;
+
+        botao.addEventListener("click", () => {
+            mostrarPrivado(item.id);
+            document.getElementById("sidebar")?.classList.remove("mobile-aberta");
+        });
+
+        nav.appendChild(botao);
+    });
+
+    document.getElementById("navegacaoPublica").hidden = true;
+    document.getElementById("navegacaoPrivada").hidden = true;
+    document.getElementById("dashboardPrivado").hidden = false;
+    document.getElementById("indicadorPerfilPainel").textContent = perfilActual || "";
 }
+
+function toggleSidebar(){const sidebar=document.getElementById("sidebar");if(!sidebar)return;if(window.innerWidth<=760){sidebar.classList.toggle("mobile-aberta");}else{sidebar.classList.toggle("colapsada");}}
 
 /* SESSÃO */
-function limparSessaoVisual(){
- utilizadorActual=null;
- perfilActual=null;
-
- document.getElementById("areaUtilizador").hidden=true;
- document.getElementById("navegacaoPrivada").hidden=true;
- document.getElementById("navegacaoPublica").hidden=false;
-}
+function limparSessaoVisual(){utilizadorActual=null;perfilActual=null;document.getElementById("areaUtilizador").hidden=true;document.getElementById("navegacaoPrivada").hidden=true;document.getElementById("navegacaoPublica").hidden=false;const painel=document.getElementById("dashboardPrivado");if(painel)painel.hidden=true;const sidebar=document.getElementById("sidebar");if(sidebar)sidebar.classList.remove("mobile-aberta","colapsada");}
 
 function actualizarInterfacePorPerfil(){
  const perfil=obterPerfilActual();
