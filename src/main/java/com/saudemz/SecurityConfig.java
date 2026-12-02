@@ -83,8 +83,6 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
-                        // 6. Restantes recursos protegidos
-                        .anyRequest().authenticated())
 
                 .formLogin(form -> form
                         .defaultSuccessUrl("/", true)
